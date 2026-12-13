@@ -1,0 +1,14 @@
+{
+  "max_total_stake": 200,
+  "round_to": 1,
+  "max_prop_events": 15,
+
+  "betmgm": {
+    "access_id": ""
+  },
+
+  "draftkings": {
+    "site": "dkusma",
+    "prop_subcategories": {}
+  }
+}

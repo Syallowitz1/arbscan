@@ -1,0 +1,3 @@
+requests>=2.31
+curl_cffi>=0.7   # strongly recommended: makes requests look like Chrome so sites block them far less
+pytest>=7        # only needed to run the tests
