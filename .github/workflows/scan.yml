@@ -1,0 +1,38 @@
+name: Hourly arb scan
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: arb-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -q requests curl_cffi
+      - uses: actions/cache/restore@v5
+        with:
+          path: .arbscan_state.json
+          key: arb-state-${{ github.run_id }}
+          restore-keys: arb-state-
+      - name: Scan and email new arbs
+        env:
+          ARB_EMAIL_FROM: ${{ secrets.ARB_EMAIL_FROM }}
+          ARB_EMAIL_PASSWORD: ${{ secrets.ARB_EMAIL_PASSWORD }}
+          ARB_EMAIL_TO: ${{ secrets.ARB_EMAIL_TO }}
+        run: python arb.py all --props --alert --near 3
+      - uses: actions/cache/save@v5
+        if: always()
+        with:
+          path: .arbscan_state.json
+          key: arb-state-${{ github.run_id }}
